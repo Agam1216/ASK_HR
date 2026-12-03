@@ -1,0 +1,54 @@
+name: askhr-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q tests
+
+  e2e-docker:
+    # Builds the image with Docker Compose, starts Ask HR with the local HRIS stub
+    # and the offline LLM stub, then runs the public smoke tests and the
+    # deterministic eval cases against http://localhost:8000/chat.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Local, non-secret settings
+        run: |
+          cat > .env <<'ENV'
+          HRIS_BASE_URL=http://hris-stub:8080
+          HRIS_API_KEY=ci-local-key
+          LLM_PROVIDER=anthropic
+          LLM_MODEL=claude-sonnet-5-5
+          LLM_BASE_URL=http://fake-llm:8090
+          LLM_API_KEY=offline-stub
+          LLM_CIN_BASE_URL=
+          LLM_CIN_API_KEY=
+          EMBEDDING_MODEL=text-embedding-3-small
+          EMBEDDING_BASE_URL=
+          EMBEDDING_API_KEY=
+          CHAT_URL=http://localhost:8000/chat
+          SMOKE_EMPLOYEE_ID=E-1001
+          ENV
+      - run: docker compose --profile local up --build -d
+      - name: Wait for /health
+        run: |
+          for i in $(seq 1 60); do curl -fsS http://localhost:8000/health && exit 0; sleep 2; done
+          docker compose logs; exit 1
+      - run: python contract/smoke_test.py
+      - run: python evals/run_evals.py --deterministic-only --label "CI offline" --out evals/ci-report
+      - if: always()
+        run: docker compose --profile local logs app | tail -50

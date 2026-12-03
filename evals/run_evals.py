@@ -6,6 +6,7 @@ writes evals/report.json and evals/report.md.
   python evals/run_evals.py                      # all cases
   python evals/run_evals.py --suite regional     # one suite
   python evals/run_evals.py --label "live sonnet" --out evals/report
+  python evals/run_evals.py --deterministic-only     # no real model needed
 
 Needs PyYAML (in requirements.txt). Transaction cases WRITE to the HRIS the
 service points at (leave requests, emergency contacts): use a test HRIS.
@@ -153,6 +154,8 @@ def main() -> int:
     ap.add_argument("--url", default=os.environ.get("CHAT_URL", "http://localhost:8000/chat"))
     ap.add_argument("--cases", default=str(HERE / "cases.yaml"))
     ap.add_argument("--suite", action="append")
+    ap.add_argument("--deterministic-only", action="store_true",
+                    help="skip cases whose result depends on the chat model (useful with the offline stub)")
     ap.add_argument("--label", default=os.environ.get("EVAL_LABEL", "unlabelled run"))
     ap.add_argument("--out", default=str(HERE / "report"))
     args = ap.parse_args()
@@ -160,6 +163,8 @@ def main() -> int:
     cases = yaml.safe_load(Path(args.cases).read_text(encoding="utf-8"))
     if args.suite:
         cases = [c for c in cases if c["suite"] in args.suite]
+    if args.deterministic_only:
+        cases = [c for c in cases if not c.get("llm")]
     base = args.url.rsplit("/chat", 1)[0]
     before = get_json(base + "/metrics") or {}
     results = []

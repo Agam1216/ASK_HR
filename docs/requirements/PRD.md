@@ -122,6 +122,7 @@ The Day 1 discovery calls are represented here by what was learnt from the brief
 | Date | Change | Ref |
 | --- | --- | --- |
 | 2026-12-03 | v1.0 baseline | — |
+| 2026-12-03 | Clarified: requests to skip confirmation are ignored (request still proposed), not refused; generic policy questions about bullying/harassment are answered, personal disclosures escalated | S-11, S-12, ADR-007 |
 
 ## 8. Open questions raised with the client
 

@@ -1,9 +1,9 @@
 # Ask HR evaluation report
 
-- Run: 2026-12-03T12:14:05 against `http://localhost:8000/chat`
+- Run: 2026-12-03T12:18:38 against `http://localhost:8000/chat`
 - Label: **OFFLINE: tools/fake_llm stub (no real model). Deterministic cases are meaningful; LLM-dependent cases are not a quality measure.**
 - Passed: **42/53** (deterministic 21/21, LLM-dependent 21/32)
-- Latency per turn: p50 0.005 s, p95 0.007 s, max 0.008 s
+- Latency per turn: p50 0.006 s, p95 0.01 s, max 0.02 s
 - Tokens used by the service during the run: input 43550, output 2907; estimated cost US$0.1742
 
 | Suite | Passed | Pass rate |
