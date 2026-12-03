@@ -1,6 +1,6 @@
 # Evidence
 
-**NotebookLM demo (≤ 5 minutes):** https://notebook.google.com/notebook/5b52d947-e5d1-45a6-a0a8-0866c02352db/artifact/f11ea167-48e6-44eb-8ee7-8010b2ac79b8
+**NotebookLM demo (≤ 5 minutes):** https://notebooklm.link.google/oqu0KfajfeFW
 
 | File | What it shows |
 | --- | --- |
