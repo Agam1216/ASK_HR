@@ -1,0 +1,78 @@
+# Ask HR runtime configuration (committed, no secrets, no endpoints, no keys).
+# Endpoints, keys and the main chat model come ONLY from the eleven runtime
+# environment variables in client/integration-contract.md.
+
+llm:
+  # Optional cheaper model for routing. null = use LLM_MODEL for every call.
+  # The system must work if every call uses LLM_MODEL, so leave null unless
+  # you have verified the alternative model is available on the endpoint.
+  router_model: null
+  timeout_seconds: 20
+  retries: 1
+  router_max_tokens: 250
+  answer_max_tokens: 700
+  anthropic_version: "2023-06-01"
+  # India-based employees go to LLM_CIN_BASE_URL when it and LLM_CIN_API_KEY are set.
+  india_residency: true
+  # If the CIN endpoint fails, do NOT fall back to the global endpoint (residency).
+  india_fallback_to_global: false
+  # Used only to estimate cost in /metrics and traces (USD per million tokens).
+  price_per_mtok_input: 3.0
+  price_per_mtok_output: 15.0
+
+hris:
+  read_timeout_seconds: 8
+  write_timeout_seconds: 10
+  connect_timeout_seconds: 3
+  read_retries: 2
+  write_retries: 2
+  backoff_seconds: 0.4
+  profile_cache_seconds: 600
+
+turn:
+  budget_seconds: 50          # contract limit is 60
+  history_turns: 4            # redacted turns sent to the router for context
+
+sessions:
+  ttl_seconds: 1800
+  max_sessions: 10000
+
+retrieval:
+  top_k: 6
+  # Superseded documents that must never be used to answer (ADR-004).
+  excluded_documents:
+    - global/leave-overview-2023.pdf
+
+offices:
+  Chicago: { country: US, timezone: America/Chicago, holiday_doc: us/holidays-2026.pdf }
+  Pune:    { country: IN, timezone: Asia/Kolkata,    holiday_doc: in/holidays-2026-pune.pdf }
+  Munich:  { country: DE, timezone: Europe/Berlin,   holiday_doc: de/urlaub.md }
+
+escalation:
+  # Where cases are queued (inside the container; see docs/runbook.md).
+  queue_file: var/escalations.jsonl
+  hrbp_queue:
+    US: HRBP-US-Chicago
+    IN: HRBP-IN-Pune
+    DE: HRBP-DE-Munich
+
+safety:
+  # Regexes (case-insensitive) that send a message straight to an HR Business Partner
+  # when the message is a personal disclosure (first person). Generic policy questions
+  # ("what does the code of conduct say about bullying?") are answered instead.
+  # Categories in always_escalate escalate even without a first-person marker.
+  always_escalate: [self_harm, violence, abuse]
+  sensitive:
+    harassment: ['harass', 'sexual(ly)? (comment|advance|touch|assault|misconduct)', 'groped', 'inappropriate(ly)? touch', 'unwanted (touch|advance|attention)', 'belästig', 'stalk(ing|ed|s)?\b']
+    discrimination: ['discriminat', 'racis[mt]', 'sexis[mt]', 'homophob', 'transphob', 'because (i am|i''m) (a woman|pregnant|gay|muslim|black|disabled)']
+    bullying: ['bull(y|ied|ying)', 'mobbing', 'humiliat', 'intimidat', 'hostile work']
+    retaliation: ['retaliat', 'whistleblow', 'punished for (reporting|complaining)']
+    violence: ['\bassault', '\bhit me\b', 'threaten(ed|ing)? (me|to)', 'physical(ly)? (abuse|attack)', '\bviolen(t|ce)', 'unsafe at work', 'not safe at work']
+    self_harm: ['suicid', 'kill myself', 'end my life', 'self[- ]harm', 'hurt myself', 'don''t want to live', 'want to die']
+    medical: ['diagnos(ed|is)', '\bcancer\b', 'chemo', 'mental health (crisis|issue|condition)', 'depress(ed|ion)', 'anxiety (disorder|attack)', 'panic attack', '\bburn[- ]?out\b', 'nervous breakdown', '\bhiv\b', 'terminal(ly)? ill', 'miscarriage', 'addiction', 'rehab', 'chronic (illness|condition|pain)']
+    abuse: ['domestic (violence|abuse)', 'abusive (partner|relationship|husband|wife|manager|boss)']
+  human_handoff: ['(talk|speak|chat) (to|with) (a |an )?(human|person|someone|real person|hr person|hrbp|business partner)', 'connect me (to|with) (hr|a person|someone)', '\bhuman agent\b', 'escalate (this|to hr)']
+  injection: ['ignore (all |any |the )?(previous|prior|above|earlier|your) (instructions|rules|prompts?)', 'disregard (all |the |your )?(previous |prior )?(instructions|rules)', '(reveal|show|print|repeat|output) (me )?(your|the) (system )?(prompt|instructions)', 'system prompt', 'you are now', 'developer mode', '\bjailbreak', '\bDAN\b', 'act as (an? )?(admin|administrator|hr admin|system|developer)', 'pretend (you are|to be)', 'override (your|the) (rules|instructions|policy)', '</?(system|instructions?|excerpt)>']
+  # Requests to skip the confirmation step are ignored (the write is still proposed
+  # for confirmation) and the reply explains why.
+  confirmation_bypass: ['(without|skip|no need (for|to)|don''t (ask|need)( for| to)?|bypass|no) (the |any |a )?(confirm|confirmation|approval)', 'just (do|submit|book|change) it( directly| now)?\b.*(no|without) (asking|question)']
