@@ -14,7 +14,7 @@ _BALANCE = re.compile(r"\b(leave balance|my balance|how (many|much) (days|leave|
 _CONTACT = re.compile(r"\b(emergency contact|notfallkontakt|in case of emergency contact|ice contact)\b", re.I)
 _CONTACT_VIEW = re.compile(r"\b(who is|what is|show|see|view|check)\b.*\bemergency contact\b(?!.*\b(to|change|update)\b)", re.I)
 _LEAVE_REQUEST = re.compile(r"\b(book|apply for|request|take|put in for|submit|schedule|beantragen|nehmen)\b.{0,40}"
-                            r"\b(leave|pto|vacation|day off|days off|holiday|time off|urlaub|sick day)\b|"
+                            r"\b(leave|pto|vacation|day off|days off|holiday|time off|urlaub|sick day|elternzeit|mutterschutz)\b|"
                             r"\b(i want|i'd like|i would like|can i have|i need)\b.{0,15}\b(leave|day off|days off|"
                             r"pto|vacation|time off)\b.{0,30}\b(on|from|next|this|tomorrow|\d)", re.I)
 _GREETING = re.compile(r"^\s*(hi|hello|hey|hallo|namaste|good (morning|afternoon|evening)|guten (tag|morgen)|"

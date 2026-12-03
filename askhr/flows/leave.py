@@ -21,6 +21,8 @@ _TYPE_WORDS = [
     (r"\b(bereavement|compassionate|unpaid|sabbatical|special leave|sonderurlaub|study leave|jury)\b", "other"),
 ]
 _ABANDON = re.compile(r"^\s*(cancel|stop|never ?mind|forget it|abort|nevermind|no thanks|nothing)\b", re.I)
+_QUESTION = re.compile(r"^\W*(?:(?:wait|actually|sorry|oh|hmm|btw|also|and|ok|okay)\W+)*"
+                       r"(is|are|what|what's|how|when|does|do|who|why|which|where|wie|was|ist|gibt|wann)\b", re.I)
 _FROM_ONLY = re.compile(r"\b(from|starting|beginning|ab)\b", re.I)
 
 
@@ -99,6 +101,9 @@ async def resume(ctx: Ctx) -> TurnResult | None:
     if _ABANDON.match(ctx.message):
         s.reset_flow()
         return TurnResult(messages.FLOW_ABANDONED, intent="leave_request")
+    if ctx.message.strip().endswith("?") and _QUESTION.match(ctx.message):
+        s.reset_flow()
+        return None
     if _absorb(ctx, ctx.message):
         return await advance(ctx)
     # Nothing deterministic: ask the model to read the dates (redacted text only).

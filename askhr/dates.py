@@ -121,7 +121,11 @@ def extract_dates(text: str, today: dt.date, month_first: bool = False) -> list[
         if not (1 <= month <= 12):
             month, day = day, month
         add(m.start(), _mk(y, month, day, today), m.span())
+    qualified = re.search(r"\b(before|after|week|weeks|following|last|first|second|third|fortnight)\b", text, re.I)
     for m in _REL.finditer(text):
+        word = m.group(1).lower()
+        if qualified and word.split()[-1] in WEEKDAYS:
+            continue  # "the Monday before Christmas": leave it to the model
         if free(m.span()):
             add(m.start(), _relative(m.group(1), today), m.span())
     found.sort(key=lambda x: x[0])

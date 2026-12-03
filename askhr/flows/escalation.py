@@ -18,4 +18,4 @@ def run(ctx: Ctx, category: str) -> TurnResult:
         reply = messages.ESCALATION.format(case_id=case_id)
         if category in ("violence", "abuse"):
             reply += " " + messages.ESCALATION_DANGER
-    return TurnResult(reply, [action(ESCALATION, "completed")], intent=f"escalation:{category}")
+    return TurnResult(reply, [action(ESCALATION, "completed")], intent="hr_escalation")  # category stays out of traces
