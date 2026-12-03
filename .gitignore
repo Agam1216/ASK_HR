@@ -27,3 +27,6 @@ logs/
 .DS_Store
 .idea/
 .vscode/
+
+# Ask HR runtime data (escalation queue, local traces)
+var/

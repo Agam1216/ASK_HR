@@ -82,7 +82,7 @@ class Trace:
             "input_tokens": tin,
             "output_tokens": tout,
             "est_cost_usd": round(tin / 1e6 * price_in + tout / 1e6 * price_out, 6),
-            "errors": self.errors,
+            "errors": self.errors + [f"{sp.name}:{sp.error}" for sp in self.spans if sp.error],
             **self.attrs,
             "spans": [s.as_dict() for s in self.spans],
         }

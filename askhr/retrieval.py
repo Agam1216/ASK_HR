@@ -21,8 +21,11 @@ _MONTHS = ("january february march april may june july august september october 
 _EXPANSIONS: list[tuple[tuple[str, ...], str]] = [
     (("vacation", "pto", "urlaub", "annual", "earned", "leave", "days off", "time off", "urlaubstage"),
      "annual leave pto earned urlaub entitlement accrue accrual"),
-    (("maternity", "paternity", "parental", "elternzeit", "baby", "adoption", "adopt", "birth", "newborn",
-      "eltern", "foster"), "parental maternity paternity elternzeit leave birth adoption top-up pay"),
+    (("maternity", "mutterschutz"), "maternity birth delivery"),
+    (("paternity",), "paternity birth adoption"),
+    (("parental", "elternzeit", "baby", "adoption", "adopt", "newborn", "eltern", "foster"),
+     "parental elternzeit maternity paternity leave birth adoption top-up pay"),
+    (("how long", "duration", "wie lange"), "duration period weeks months"),
     (("holiday", "holidays", "feiertag", "feiertage", "public holiday", "bank holiday", "day off on",
       "office closed", "closed on") + tuple(_MONTHS),
      "holiday holidays public feiertage calendar list observed date"),

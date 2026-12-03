@@ -1,11 +1,9 @@
 services:
-  # Your system. Add a Dockerfile at the repository root, or change this
-  # service to suit your build. It must serve /chat on port 8000.
+  # Ask HR. Serves POST /chat on host port 8000.
   #
   # Keep the environment list below: names only, no values. Docker Compose
   # fills them from your shell or from .env during the week, and from
-  # Corvane's settings when your submission is run.
-  # See client/integration-contract.md.
+  # Corvane's settings when the system is run. See client/integration-contract.md.
   app:
     build: .
     ports:
@@ -22,6 +20,22 @@ services:
       - EMBEDDING_MODEL
       - EMBEDDING_BASE_URL
       - EMBEDDING_API_KEY
+    restart: unless-stopped
 
-  # You may add more services, for example your own HRIS stand-in or a
-  # vector store. Follow the compose service rules in the integration contract.
+  # ---- Local development only (profile "local"; not started by a plain
+  # `docker compose up --build`). See README "Run locally".
+  hris-stub:
+    profiles: ["local"]
+    build: .
+    command: ["uvicorn", "hris_stub.app:app", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]
+    environment:
+      - HRIS_API_KEY
+    expose:
+      - "8080"
+
+  fake-llm:
+    profiles: ["local"]
+    build: .
+    command: ["uvicorn", "tools.fake_llm.app:app", "--host", "0.0.0.0", "--port", "8090", "--no-access-log"]
+    expose:
+      - "8090"

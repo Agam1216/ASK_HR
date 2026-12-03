@@ -117,9 +117,7 @@ async def _turn(c: Components, session, employee_id: str, message: str) -> TurnR
     try:
         profile = await _profile(c, session, employee_id)
     except HRISError as exc:
-        profile, profile_error = None, exc
-        if trace:
-            trace.error(f"hris_profile:{exc.kind}")
+        profile, profile_error = None, exc  # recorded on the hris.get_profile span
 
     ctx = Ctx(c, session, employee_id, profile or {}, message, redacted,
               today_for(c.settings, (profile or {}).get("office")))
@@ -217,9 +215,7 @@ async def _route_and_run(ctx: Ctx) -> TurnResult:
                 route = await llm_route(ctx.c.llm, ctx.redacted, ctx.session.history, ctx.country,
                                         ctx.today.isoformat(), ctx.today.strftime("%A"),
                                         int(ctx.c.settings.cfg("llm", "router_max_tokens", default=250)))
-            except LLMError as exc:
-                if trace:
-                    trace.error(f"llm_router:{exc.kind}")
+            except LLMError:  # recorded on the llm.router span
                 route = keyword_fallback(ctx.message)
         else:
             route = keyword_fallback(ctx.message)

@@ -1,5 +1,4 @@
 """S-04..S-07: policy Q&A, citations, refusals, document hygiene."""
-import json
 from pathlib import Path
 
 from askhr.documents import load_sections
@@ -107,3 +106,31 @@ def test_holiday_calendars_parsed(h):
     import datetime as dt
     assert cal.holiday_on("Pune", dt.date(2026, 10, 2)).name == "Gandhi Jayanti"
     assert cal.holiday_on("Munich", dt.date(2026, 10, 2)) is None
+
+
+RECALL = [
+    ("US", "How many days of annual leave do I get per year?", "us/annual-pto.md#3.1"),
+    ("IN", "How many days of annual leave do I get per year?", "in/annual-leave.md#3.1"),
+    ("DE", "How many days of annual leave do I get per year?", "de/urlaub.md#3.1"),
+    ("DE", "Is the 2nd of October a holiday?", "de/urlaub.md#8.1"),
+    ("US", "Is October 2 a holiday?", "us/holidays-2026.pdf#2"),
+    ("US", "What is the parental leave policy?", "us/parental.md#3.1"),
+    ("IN", "How long is maternity leave?", "in/maternity-paternity.md#3.1"),
+    ("IN", "How many days of paternity leave do I get?", "in/maternity-paternity.md#4.1"),
+    ("DE", "How long can I take parental leave and is it paid?", "de/elternzeit.md#3.1"),
+    ("DE", "How long can I take parental leave and is it paid?", "de/elternzeit.md#5.1"),
+    ("DE", "When do I need a doctor's note if I'm sick?", "de/urlaub.md#6.1"),
+    ("DE", "Wie viele Urlaubstage habe ich pro Jahr Anspruch?", "de/urlaub.md#3.1"),
+    ("US", "How much unused PTO can I carry over to next year?", "us/annual-pto.md#5.1"),
+    ("IN", "Is there a cap on carrying over earned leave?", "in/annual-leave.md#5.1"),
+    ("US", "I joined in the middle of the month. How is my PTO for that month calculated?", "us/annual-pto.md#3.2"),
+    ("US", "What does the code of conduct say about bullying?", "global/code-of-conduct.pdf#2.1"),
+    ("DE", "What does the travel policy say about approving expense reports?", "de/business-travel.md#7.3"),
+]
+
+
+def test_retrieval_recall_for_eval_questions():
+    """The section a correct answer needs is in the top 6 sent to the model."""
+    r = Retriever(POLICIES, EXCLUDED)
+    misses = [(c, q, exp) for c, q, exp in RECALL if exp not in [s.id for s in r.search(q, c, k=6)]]
+    assert not misses, misses

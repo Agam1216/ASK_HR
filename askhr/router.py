@@ -9,7 +9,7 @@ from .llm import LLMClient, LLMError, parse_json_object
 
 _BALANCE = re.compile(r"\b(leave balance|my balance|how (many|much) (days|leave|pto|vacation|holidays?)( days)?"
                       r" (do i|have i)( still)? (have|got)( left)?|days (do i have )?left|remaining (leave|days|pto)|"
-                      r"(check|see|show)( me)? my (leave|pto|balance)|wie viele urlaubstage (habe ich|hab ich)( noch)?|"
+                      r"(check|see|show)( me)? my (leave|pto|balance)|wie viele urlaubstage (habe ich|hab ich) noch|"
                       r"resturlaub|days have i (taken|used)|how (many|much)\b.{0,30}\b(left|remaining|do i (still )?have|have i got|have i (taken|used)|i have)\b|how much (leave|pto) (have i|do i have)( left)?)\b", re.I)
 _CONTACT = re.compile(r"\b(emergency contact|notfallkontakt|in case of emergency contact|ice contact)\b", re.I)
 _CONTACT_VIEW = re.compile(r"\b(who is|what is|show|see|view|check)\b.*\bemergency contact\b(?!.*\b(to|change|update)\b)", re.I)

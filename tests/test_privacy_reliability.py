@@ -1,6 +1,5 @@
 """NFR-3 privacy, ADR-006 residency, ADR-008 reliability, S-15 tracing."""
 import json
-import re
 
 import httpx
 
