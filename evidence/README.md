@@ -4,6 +4,7 @@
 | --- | --- |
 | [`tracing-snapshot.md`](tracing-snapshot.md) | Summary of every traced `/chat` turn from a local run: end-to-end and per-span latency, LLM token usage and estimated cost, errors (including an injected-fault run: HRIS 504s and LLM 529s), intents and actions, plus sample traces. |
 | [`traces-sample.jsonl`](traces-sample.jsonl) | The raw trace lines behind the snapshot (one JSON object per turn, no personal data). |
+| [`demo-script.md`](demo-script.md) | Main source for the NotebookLM demo (≤ 5 minutes). |
 | [`readout.md`](readout.md) | Executive readout (HR Operations Director) and technical deep-dive outline (client architect). |
 
 ## How the snapshot was produced
