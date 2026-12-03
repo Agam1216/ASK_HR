@@ -1,5 +1,7 @@
 # Evidence
 
+**NotebookLM demo (≤ 5 minutes):** https://notebook.google.com/notebook/5b52d947-e5d1-45a6-a0a8-0866c02352db/artifact/f11ea167-48e6-44eb-8ee7-8010b2ac79b8
+
 | File | What it shows |
 | --- | --- |
 | [`tracing-snapshot.md`](tracing-snapshot.md) | Summary of every traced `/chat` turn from a local run: end-to-end and per-span latency, LLM token usage and estimated cost, errors (including an injected-fault run: HRIS 504s and LLM 529s), intents and actions, plus sample traces. |
